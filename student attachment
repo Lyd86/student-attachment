@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HCTM Clinical Pharmacy — CP2 & Briefing Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+    .tab-inactive {
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .card-section {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .lab-high {
+      background-color: #fee2e2 !important;
+      color: #991b1b !important;
+      border-color: #f87171 !important;
+      font-weight: 600;
+    }
+    .lab-low {
+      background-color: #e0f2fe !important;
+      color: #075985 !important;
+      border-color: #38bdf8 !important;
+      font-weight: 600;
+    }
+    .lab-normal {
+      background-color: #f0fdf4 !important;
+      color: #166534 !important;
+      border-color: #86efac !important;
+    }
+    /* Custom scrollbar for wide lab tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    /* Print-friendly styles for KKM CP2 PDF/Hardcopy */
+    @media print {
+      body {
+        background: #ffffff !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .card-section {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 12px !important;
+        border-radius: 6px !important;
+      }
+      .section-body {
+        display: block !important;
+      }
+      input, select, textarea {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 2px 4px !important;
+        font-size: 9pt !important;
+      }
+      #tab-cp2 {
+        display: block !important;
+      }
+      #tab-briefing, #tab-wards, #tab-qa {
+        display: none !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Top Header & Persistent Quick-Contact Bar -->
+  <header class="bg-slate-900 text-white shadow-md no-print sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- Compact Status Bar -->
+      <div class="flex flex-wrap items-center justify-between py-2 border-b border-slate-700/80 text-xs text-slate-300 gap-2">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 text-teal-300 font-semibold">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            PTM (C-HEtS): <strong class="text-white">ext 5300</strong>
+          </span>
+          <span class="text-slate-600">|</span>
+          <span class="inline-flex items-center gap-1.5 text-indigo-300 font-semibold">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            DIU (Drug Info): <strong class="text-white">ext 5401 / 5415</strong>
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-slate-400 hidden sm:inline">UKM Master Briefing: <span class="text-slate-200">Kb update 05/10/2026</span></span>
+          <span id="draft-status" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-emerald-400 font-medium">Ready</span>
+        </div>
+      </div>
+
+      <!-- Main Branding + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between py-3 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">HCTM Clinical Pharmacy Portal</h1>
+            <p class="text-xs text-slate-400">KKM Pharmacotherapy Review (CP2) &amp; UKM Master Attachment Briefing</p>
+          </div>
+        </div>
+
+        <!-- Live Completion Progress Ring -->
+        <div class="flex items-center gap-4 bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-1.5 self-start md:self-auto">
+          <div class="relative w-9 h-9">
+            <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-700" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path id="cp2-progress-ring" class="text-teal-400 transition-all duration-300" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+            <span id="cp2-progress-text" class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white">0%</span>
+          </div>
+          <div class="text-xs leading-tight">
+            <div class="font-semibold text-slate-200">CP2 Completion</div>
+            <div id="briefing-mini-stat" class="text-slate-400">Briefing: 0/11 done</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1.5 pb-2.5 overflow-x-auto no-scrollbar" aria-label="Tabs">
+        <button data-tab="cp2" class="tab-btn tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Interactive CP2 Form
+        </button>
+        <button data-tab="briefing" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition bg-slate-800/40 text-slate-200 hover:bg-slate-800 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Briefing Checklist
+        </button>
+        <button data-tab="wards" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition bg-slate-800/40 text-slate-200 hover:bg-slate-800 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          HCTM Ward Directory
+        </button>
+        <button data-tab="qa" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition bg-slate-800/40 text-slate-200 hover:bg-slate-800 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Q&amp;A &amp; Contacts
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: INTERACTIVE CP2 FORM ==================== -->
+    <section id="tab-cp2" class="space-y-5">
+
+      <!-- Print Header (only visible when printing) -->
+      <div class="print-only border-b-2 border-slate-800 pb-3 mb-4">
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">BORANG CP2 — PHARMACOTHERAPY REVIEW</h1>
+            <p class="text-xs text-slate-600">Kementerian Kesihatan Malaysia (KKM) / Hospital Canselor Tuanku Muhriz (HCTM), UKM</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <div>Printed: <span id="print-date"></span></div>
+            <div class="font-semibold">Confidential Clinical Document</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl p-3 shadow-sm no-print">
+        <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+          KKM Pharmacotherapy Review (CP2)
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadSampleCase()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+            Load Sample Case
+          </button>
+          <button onclick="saveDraft(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">
+            Save Draft
+          </button>
+          <button onclick="printCP2()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print / Export CP2
+          </button>
+          <button onclick="clearCP2Form()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition">
+            Clear Form
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Header & Smart Ward Auto-Linker -->
+      <div class="card-section p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Ward (HCTM Auto-Linker)</label>
+            <select id="cp2-ward" onchange="onWardChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+              <option value="">-- Select HCTM Ward --</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Bed No.</label>
+            <input type="text" id="cp2-bed" placeholder="e.g. 12A" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none cp2-track" />
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Hospital</label>
+            <input type="text" id="cp2-hospital" value="HCTM / Hospital Canselor Tuanku Muhriz" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Smart Ward Context Banner -->
+        <div id="ward-context-banner" class="hidden rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 text-sm">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="wcb-code" class="px-2 py-0.5 rounded-md bg-teal-700 text-white text-xs font-bold"></span>
+                <span id="wcb-name" class="font-bold text-slate-900"></span>
+                <span id="wcb-floor" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600"></span>
+              </div>
+              <div class="text-xs text-slate-700">
+                <strong>Discipline:</strong> <span id="wcb-discipline"></span> &nbsp;|&nbsp;
+                <strong>Assigned Pharmacist:</strong> <span id="wcb-pharmacist" class="font-semibold text-teal-800"></span>
+              </div>
+            </div>
+            <div id="wcb-badges" class="flex flex-col gap-1.5 items-start sm:items-end"></div>
+          </div>
+        </div>
+
+        <!-- Prominent Allergy Alert Banner -->
+        <div id="allergy-banner" class="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 transition-colors duration-200">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+              <svg id="allergy-icon" class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <label for="cp2-allergy" id="allergy-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Drug Allergy / ADR:</label>
+            </div>
+            <input type="text" id="cp2-allergy" oninput="updateAllergyBanner()" placeholder="Enter drug allergy & reaction (e.g., Penicillin — anaphylaxis) or click NKDA" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <button type="button" onclick="markNKDA()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shrink-0 no-print">
+              Mark NKDA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section A: Demographic Data & Clinical History -->
+      <div class="card-section overflow-hidden">
+        <button type="button" onclick="toggleSection('sec-a')" class="w-full flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200 text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-teal-600 text-white text-xs font-bold flex items-center justify-center">A</span>
+            <h2 class="text-sm font-bold text-slate-800">Demographic Data &amp; Clinical History</h2>
+          </div>
+          <svg id="chev-sec-a" class="w-4 h-4 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="sec-a" class="section-body p-4 sm:p-5 space-y-5">
+          <!-- Demographics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Patient Name (Use initials for privacy)</label>
+              <input type="text" id="cp2-name" placeholder="e.g. Mr. A.B. (no full IC/name in demos)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">MRN</label>
+              <input type="text" id="cp2-mrn" placeholder="Hospital MRN" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Age (years)</label>
+              <input type="number" id="cp2-age" min="0" max="130" oninput="updateCalculations()" placeholder="e.g. 64" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Gender</label>
+              <div class="flex rounded-lg border border-slate-300 overflow-hidden bg-slate-50">
+                <button type="button" id="gender-M" onclick="setGender('M')" class="flex-1 py-2 text-xs font-bold bg-teal-600 text-white transition">Male (M)</button>
+                <button type="button" id="gender-F" onclick="setGender('F')" class="flex-1 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Female (F)</button>
+              </div>
+              <input type="hidden" id="cp2-gender" value="M" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Race</label>
+              <select id="cp2-race" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="M">Malay (M)</option>
+                <option value="C">Chinese (C)</option>
+                <option value="I">Indian (I)</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Height (cm)</label>
+              <input type="number" id="cp2-height" step="0.1" oninput="updateCalculations()" placeholder="e.g. 168" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Weight (kg)</label>
+              <input type="number" id="cp2-weight" step="0.1" oninput="updateCalculations()" placeholder="e.g. 72" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">BMI (Auto-calculated)</label>
+              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                <span id="cp2-bmi" class="font-bold text-slate-800">—</span>
+                <span id="cp2-bmi-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Admission (DOA)</label>
+              <input type="date" id="cp2-doa" oninput="updateCalculations()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Length of Stay (LOS)</label>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800" id="cp2-los">—</div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Compliance Evaluation</label>
+              <select id="cp2-compliance" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="">-- Select --</option>
+                <option value="Good">Good / Adherent</option>
+                <option value="Moderate">Moderate / Occasional miss</option>
+                <option value="Poor">Poor / Non-adherent</option>
+                <option value="Unable to assess">Unable to assess</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Clinical History Textareas -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Chief Complaint (CC)</label>
+              <textarea id="cp2-cc" rows="2" placeholder="Presenting complaint..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnosis / Surgical Procedure</label>
+              <textarea id="cp2-dx" rows="2" placeholder="Working diagnosis / procedure..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">History of Present Illness (HPI)</label>
+              <textarea id="cp2-hpi" rows="3" placeholder="Brief chronological HPI..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Past Medical History (PMH)</label>
+              <textarea id="cp2-pmh" rows="3" placeholder="Comorbidities (e.g. T2DM, HTN, CKD)..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Review of Systems (ROS)</label>
+              <textarea id="cp2-ros" rows="2" placeholder="CVS, Resp, GI, CNS, Renal..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Past Medication History (PTA)</label>
+              <textarea id="cp2-pmh-meds" rows="2" placeholder="Prior to admission medications, traditional/OTC..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm cp2-track"></textarea>
+            </div>
+          </div>
+
+          <!-- Social / Family History Toggles -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="flex flex-wrap items-center gap-4 mb-2">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Social / Family History:</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sh-smoking" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" /> Smoking
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sh-alcohol" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" /> Alcohol
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sh-drugs" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" /> Drug Abuse
+              </label>
+              <label id="sh-pregnant-wrap" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer opacity-40 pointer-events-none">
+                <input type="checkbox" id="sh-pregnant" class="rounded border-slate-300 text-pink-600 focus:ring-pink-500" /> Pregnant (F only)
+              </label>
+            </div>
+            <input type="text" id="cp2-social-notes" placeholder="Additional social/family history notes (e.g. pack-years, lives with family, caregiver)..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm" />
+          </div>
+
+          <!-- Vital Signs with Live Color Indicators -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Vital Signs (Live Range Indicators)</h3>
+              <span class="text-[11px] text-slate-500">Green = Normal &bull; Red = High &bull; Blue = Low</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">BP (mmHg)</label>
+                <input type="text" id="vs-bp" oninput="checkVitals()" placeholder="120/80" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">PR (bpm)</label>
+                <input type="number" id="vs-pr" oninput="checkVitals()" placeholder="60-100" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">RR (/min)</label>
+                <input type="number" id="vs-rr" oninput="checkVitals()" placeholder="12-20" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Temp (°C)</label>
+                <input type="number" step="0.1" id="vs-temp" oninput="checkVitals()" placeholder="36.5-37.5" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">RBS (mmol/L)</label>
+                <input type="number" step="0.1" id="vs-rbs" oninput="checkVitals()" placeholder="<11.0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">SpO2 (%)</label>
+                <input type="number" id="vs-spo2" oninput="checkVitals()" placeholder="95-100" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section B: Laboratory Investigation -->
+      <div class="card-section overflow-hidden">
+        <button type="button" onclick="toggleSection('sec-b')" class="w-full flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200 text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-teal-600 text-white text-xs font-bold flex items-center justify-center">B</span>
+            <h2 class="text-sm font-bold text-slate-800">Laboratory Investigation (Auto-Flagging &amp; CrCl)</h2>
+          </div>
+          <svg id="chev-sec-b" class="w-4 h-4 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="sec-b" class="section-body p-4 sm:p-5 space-y-5">
+          <!-- Lab Controls & Cockcroft-Gault Calculator -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="calculateCockcroftGault()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                Calculate Cockcroft-Gault CrCl
+              </button>
+              <span id="cg-result" class="text-xs font-semibold text-indigo-900">Pulls Age, Weight, Gender &amp; latest SCr automatically</span>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button type="button" onclick="addLabDateColumn()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50">+ Add Date Column</button>
+              <button type="button" onclick="addCustomLabRow()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50">+ Add Custom Lab</button>
+            </div>
+          </div>
+
+          <!-- Lab Matrix Table -->
+          <div class="overflow-x-auto table-scroll border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left border-collapse" id="lab-table">
+              <thead class="bg-slate-100 text-slate-700" id="lab-thead"></thead>
+              <tbody id="lab-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- I/O Chart -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Intake / Output (I/O) Chart</h3>
+              <button type="button" onclick="addIORow()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 no-print">+ Add Row</button>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="px-3 py-2">Date</th>
+                    <th class="px-3 py-2">Input (mL)</th>
+                    <th class="px-3 py-2">Output (mL)</th>
+                    <th class="px-3 py-2">Net Balance (mL)</th>
+                    <th class="px-3 py-2 w-10 no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="io-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Culture & Sensitivity (C&S) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Culture &amp; Sensitivity (C&amp;S)</h3>
+              <button type="button" onclick="addCSRow()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 no-print">+ Add C&amp;S</button>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="px-2.5 py-2">Sampling Date</th>
+                    <th class="px-2.5 py-2">Result Date</th>
+                    <th class="px-2.5 py-2">Source / Sample</th>
+                    <th class="px-2.5 py-2">Microorganism</th>
+                    <th class="px-2.5 py-2">Sensitive</th>
+                    <th class="px-2.5 py-2">Resistant</th>
+                    <th class="px-2.5 py-2 w-10 no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="cs-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section C: Ward Medication -->
+      <div class="card-section overflow-hidden">
+        <button type="button" onclick="toggleSection('sec-c')" class="w-full flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200 text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-teal-600 text-white text-xs font-bold flex items-center justify-center">C</span>
+            <h2 class="text-sm font-bold text-slate-800">Ward Medication (Antibiotics &amp; Regular/PRN)</h2>
+          </div>
+          <svg id="chev-sec-c" class="w-4 h-4 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="sec-c" class="section-body p-4 sm:p-5 space-y-5">
+          <!-- Antibiotics Sub-table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">ANTIBIOTICS</span>
+                <span class="text-xs text-slate-500">Duration auto-calculates in days</span>
+              </div>
+              <button type="button" onclick="addMedRow('abx')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 no-print">+ Add Antibiotic</button>
+            </div>
+            <div class="overflow-x-auto border border-amber-200 rounded-xl bg-amber-50/20">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-amber-100/70 text-amber-950">
+                  <tr>
+                    <th class="px-2.5 py-2 min-w-[180px]">Drug / Regimen</th>
+                    <th class="px-2.5 py-2">Start Date</th>
+                    <th class="px-2.5 py-2">Stop Date</th>
+                    <th class="px-2.5 py-2">Days</th>
+                    <th class="px-2.5 py-2 min-w-[160px]">Indication / Reason for Change</th>
+                    <th class="px-2.5 py-2">Status</th>
+                    <th class="px-2.5 py-2 w-8 no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="abx-tbody" class="divide-y divide-amber-200/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Other Medications Sub-table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[11px] font-bold">OTHER MEDICATIONS</span>
+              <button type="button" onclick="addMedRow('other')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 no-print">+ Add Medication</button>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="px-2.5 py-2 min-w-[180px]">Drug / Regimen</th>
+                    <th class="px-2.5 py-2">Start Date</th>
+                    <th class="px-2.5 py-2">Stop Date</th>
+                    <th class="px-2.5 py-2">Days</th>
+                    <th class="px-2.5 py-2 min-w-[160px]">Indication / Reconciliation Note</th>
+                    <th class="px-2.5 py-2">Status</th>
+                    <th class="px-2.5 py-2 w-8 no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="other-med-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section D: Pharmaceutical Care Plan (PCI) -->
+      <div class="card-section overflow-hidden">
+        <button type="button" onclick="toggleSection('sec-d')" class="w-full flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200 text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-teal-600 text-white text-xs font-bold flex items-center justify-center">D</span>
+            <h2 class="text-sm font-bold text-slate-800">Pharmaceutical Care Plan (PCI) &amp; Sign-Off</h2>
+          </div>
+          <svg id="chev-sec-d" class="w-4 h-4 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="sec-d" class="section-body p-4 sm:p-5 space-y-4">
+          <div class="flex justify-end no-print">
+            <button type="button" onclick="addPCIRow()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">+ Add PCI Issue</button>
+          </div>
+          <div id="pci-container" class="space-y-3"></div>
+
+          <!-- Sign-Off Footer -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Student Name / Pharmacist Sign &amp; Stamp</label>
+              <input type="text" id="cp2-sign-student" placeholder="e.g. Aina Sofea (UKM Master Clin Pharm)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-600">Reviewed by (Preceptor / Ward Pharmacist)</label>
+                <button type="button" onclick="quickFillReviewer()" class="text-[11px] font-semibold text-teal-700 hover:underline no-print">Auto-fill from selected ward</button>
+              </div>
+              <input type="text" id="cp2-sign-reviewer" placeholder="Preceptor / Pharmacist name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BRIEFING CHECKLIST ==================== -->
+    <section id="tab-briefing" class="hidden space-y-5">
+      <!-- Header Card -->
+      <div class="card-section p-5 bg-gradient-to-r from-teal-700 to-indigo-700 text-white border-0">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold">Clinical Pharmacy Attachment: Student Briefing Checklist</h2>
+            <p class="text-xs text-teal-100 mt-0.5">Original: Jannah 14/10/2020 &bull; Updated: Kb update 05/10/2026 &bull; HCTM UKM</p>
+          </div>
+          <div class="w-full md:w-64">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Readiness Progress</span>
+              <span id="briefing-percent">0%</span>
+            </div>
+            <div class="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+              <div id="briefing-bar" class="bg-emerald-300 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Important Privacy Reminder Pill -->
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div class="text-xs text-rose-900">
+          <strong>Important Confidentiality Reminder:</strong> Do <strong>NOT</strong> photograph or record videos of ward charts, and do <strong>NOT</strong> enter patient-identifiable data into unauthorized apps or WhatsApp. Direct WhatsApp to individual pharmacists for patient case information is prohibited.
+        </div>
+      </div>
+
+      <!-- Checklist Grid -->
+      <div id="briefing-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+      <!-- Visual Escalation Flowchart (Rule 11) -->
+      <div class="card-section p-5">
+        <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          Urgent Medication Error / Issue Escalation Flowchart (Rule 11)
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-rose-600">Step 1</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5">Identify Urgent Error / Issue</div>
+            <div class="text-[11px] text-slate-600 mt-1">In the ward / clerkship</div>
+          </div>
+          <div class="rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-teal-700">Step 2</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5">Inform Ward Pharmacist In Charge</div>
+            <div class="text-[11px] text-slate-600 mt-1">First point of contact</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-amber-700">Step 3 (If Unavailable)</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5">Relay to Class Rep</div>
+            <div class="text-[11px] text-slate-600 mt-1">Do NOT DM pharmacists directly</div>
+          </div>
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-indigo-700">Step 4</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5">Joint WhatsApp Group</div>
+            <div class="text-[11px] text-slate-600 mt-1">Ms. Kiew Bing, Class Rep &amp; Dr. Chong Wei Wen</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HCTM WARD DIRECTORY ==================== -->
+    <section id="tab-wards" class="hidden space-y-5">
+      <div class="card-section p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">HCTM Ward Directory &amp; Floor Map</h2>
+            <p class="text-xs text-slate-500">Click <strong>"Start CP2 in this Ward"</strong> to auto-fill ward details &amp; safety alerts in the CP2 form.</p>
+          </div>
+          <input type="text" id="ward-search" oninput="renderWardDirectory()" placeholder="Search ward, discipline, or pharmacist..." class="w-full sm:w-72 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none" />
+        </div>
+        <div id="floor-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div id="ward-directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: Q&A & QUICK CONTACTS ==================== -->
+    <section id="tab-qa" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card-section p-4 border-l-4 border-l-teal-600">
+          <div class="text-xs font-bold uppercase text-teal-700">IT / C-HEtS Support</div>
+          <div class="text-lg font-extrabold text-slate-900 mt-1">PTM ext: 5300</div>
+          <p class="text-xs text-slate-600 mt-1">Pusat Teknologi Maklumat — password resets, C-HEtS access limits, and discharge summary access.</p>
+        </div>
+        <div class="card-section p-4 border-l-4 border-l-indigo-600">
+          <div class="text-xs font-bold uppercase text-indigo-700">Drug Information Unit</div>
+          <div class="text-lg font-extrabold text-slate-900 mt-1">DIU ext: 5401 / 5415</div>
+          <p class="text-xs text-slate-600 mt-1">For drug-related queries in wards with <strong>no covering pharmacist (NA)</strong>.</p>
+        </div>
+        <div class="card-section p-4 border-l-4 border-l-rose-600">
+          <div class="text-xs font-bold uppercase text-rose-700">Urgent Escalation Channel</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-1">Joint WhatsApp Group</div>
+          <p class="text-xs text-slate-600 mt-1">Relay via <strong>Class Rep</strong> to: Ms. Kiew Bing, Class Rep &amp; Dr. Chong Wei Wen.</p>
+        </div>
+      </div>
+
+      <div class="card-section p-5 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">Frequently Asked Questions (Q&amp;A)</h2>
+        <div id="qa-accordion" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== 1. HCTM WARD DATA (Exact from Briefing Doc) ====================
+    const WARDS = [
+      { id: 'M1', code: 'M1', name: 'Medical 1 (6B)', discipline: 'Cardiology / General Medical', pharmacist: 'Ms Jannah', floor: '6th floor', notes: '' },
+      { id: 'M2', code: 'M2', name: 'Medical 2 (6E)', discipline: 'Respiratory / General Medical', pharmacist: 'Ms Sheah Lin', floor: '6th floor', notes: '' },
+      { id: 'M3', code: 'M3', name: 'Medical 3 (6F) Renal ICU', discipline: 'Nephrology / General Medical', pharmacist: 'Ms Kiew Bing', floor: '6th floor', notes: '' },
+      { id: 'M4', code: 'M4', name: 'Medical 4 (6G)', discipline: 'Hematology', pharmacist: 'Ms Stephanie', floor: '6th floor', notes: '' },
+      { id: 'M5', code: 'M5', name: 'Medical 5 (6H)', discipline: 'Neurology / General Medical', pharmacist: 'Ms Farah', floor: '6th floor', notes: '' },
+      { id: 'M6', code: 'M6', name: 'Medical 6 (6J)', discipline: 'General Medical', pharmacist: 'Mr Nazrin', floor: '6th floor', notes: '' },
+      { id: 'M7', code: 'M7', name: 'Medical 7 (7C)', discipline: 'General Medical', pharmacist: 'Ms Lydia', floor: '7th floor', notes: '' },
+      { id: 'Exec', code: 'Exec', name: 'Executive', discipline: 'Medical / Surgery / Orthopedic etc', pharmacist: 'NA', floor: '—', notes: '' },
+      { id: 'ACM', code: 'ACM', name: 'Acute Medical', discipline: 'General Medical', pharmacist: 'Ms Chloe (prn)', floor: '4th floor', notes: '' },
+      { id: 'S1', code: 'S1', name: 'Surgery 1 (5B)', discipline: 'General surgery (Male)', pharmacist: 'Dr Sarah', floor: '5th floor', notes: '' },
+      { id: 'S2', code: 'S2', name: 'Surgery 2 (5C)', discipline: 'General surgery (Female)', pharmacist: 'Ms Becky', floor: '5th floor', notes: '' },
+      { id: 'S3', code: 'S3', name: 'Surgery 3 (5D)', discipline: 'Urology', pharmacist: 'Ms Suet Yin', floor: '5th floor', notes: '' },
+      { id: 'S4', code: 'S4', name: 'Surgery 4 (5E)', discipline: 'Neurosurgery', pharmacist: 'Ms Becky (prn)', floor: '5th floor', notes: '' },
+      { id: 'S5', code: 'S5', name: 'Surgery 5 (5F)', discipline: 'Ophthalmology', pharmacist: 'Ms Suet yin (prn)', floor: '5th floor', notes: '' },
+      { id: 'S6', code: 'S6', name: 'Surgery 6 (5J)', discipline: 'High Dependency Surgery (HDS)', pharmacist: 'Mr Nordin (prn)', floor: '5th floor', notes: '' },
+      { id: 'S7', code: 'S7', name: 'Surgery 7 (5H)', discipline: 'ENT', pharmacist: 'Mr Nazrin (prn)', floor: '5th floor', notes: '' },
+      { id: 'S8', code: 'S8', name: 'Surgery 8 (5G)', discipline: 'Cardiothoracic', pharmacist: 'NA', floor: '—', notes: '' },
+      { id: 'OrthoM', code: 'Ortho', name: 'Orthopedic Male (4F)', discipline: 'Orthopedic', pharmacist: 'Dr Lau Chee Lan (tdm)', floor: '4th floor', notes: '' },
+      { id: 'OrthoF', code: 'Ortho', name: 'Orthopedic Female (4H)', discipline: 'Orthopedic', pharmacist: 'Mr Nordin', floor: '4th floor', notes: '' },
+      { id: 'Trauma', code: 'Trauma & Spinal', name: 'Trauma (4G) / Spinal (4J)', discipline: 'Sport / Spinal / Ortho', pharmacist: 'NA', floor: '4th floor', notes: '' },
+      { id: 'Onco', code: 'Onco', name: 'Oncology Male & Female (1F)', discipline: 'Oncology', pharmacist: 'NA', floor: '1st floor', notes: '' },
+      { id: 'Psy', code: 'Psy', name: 'Psychiatry Male (1K) & Female (1J)', discipline: 'Psychiatry', pharmacist: 'Ms Jannah (prn)', floor: '1st floor', restricted: 'Locked doors at all time — Prerequisite: write in to Psychiatry HOD for approval with student name lists & duration for access.' },
+      { id: 'OG_Obs', code: 'O&G', name: 'Obstetrics 1, 2, 3', discipline: 'Obstetrics', pharmacist: 'NA', floor: '1st floor', notes: '' },
+      { id: 'OG_Gyn', code: 'O&G', name: 'Gynecology 1, Gynecology 2', discipline: 'Gynecology', pharmacist: 'NA', floor: '2nd floor', notes: '' },
+      { id: 'CICU', code: 'CICU', name: 'Cardiothoracic ICU', discipline: 'Cardiothoracic', pharmacist: 'NA', floor: '2nd floor', notes: '' },
+      { id: 'GICU', code: 'GICU', name: 'General ICU', discipline: 'Surgery / Medical', pharmacist: 'Dr Lau Chee Lan', floor: '2nd floor', notes: '' },
+      { id: 'NICU', code: 'NICU', name: 'Neonatal ICU', discipline: 'Neonatology', pharmacist: 'Ms Chloe', floor: '1st floor', notes: '' },
+      { id: 'BMT', code: 'BMT', name: 'Bone marrow transplant', discipline: 'Hematology', pharmacist: 'Ms Stephanie', floor: '2nd floor', restricted: 'Students are NOT allowed to enter!' },
+      { id: 'HDW', code: 'HDW', name: 'High Dependency Ward', discipline: 'Medical', pharmacist: 'Dr Sarah', floor: '6th floor', notes: '' },
+      { id: 'CCU', code: 'CCU/CRW', name: 'Coronary Care Unit, CCU / Cardio Rehabilitation Ward, CRW', discipline: 'Cardiology', pharmacist: 'Ms Shue Hong', floor: '6th floor', notes: '' }
+    ];
+
+    // ==================== 2. BRIEFING RULES (Exact from Doc) ====================
+    const BRIEFING_GROUPS = [
+      {
+        title: 'Hygiene & Conduct',
+        color: 'teal',
+        rules: [
+          { id: 'r1', label: 'Rule 1', text: 'Wear your nametag at all times. Wearing mask in wards is optional; if you are not well please wear a mask. Practice hand hygiene (hand wash or hand rub) before and after leaving the patient\'s surroundings/ward.' },
+          { id: 'r3', label: 'Rule 3', text: 'Always be polite and professional to everyone in the hospital including patients.' },
+          { id: 'r5', label: 'Rule 5', text: 'Do not sit at the ward counter or nurses\' station. Do not instruct nor request pembantu klinikal, nurses, or doctors to do anything for you.' }
+        ]
+      },
+      {
+        title: 'IT & C-HEtS Access',
+        color: 'indigo',
+        rules: [
+          { id: 'r2', label: 'Rule 2', text: 'Access patient\'s case notes, lab results, and medication charts through C-HEtS. Prioritize ward counter & wheeled computers for hospital staff. Bring your own laptop. C-HEtS ID/password are strictly personal. Do not ask nurses/HO to view the system. For issues, contact PTM ext: 5300.' }
+        ]
+      },
+      {
+        title: 'Confidentiality & Ward Rules',
+        color: 'rose',
+        rules: [
+          { id: 'r6', label: 'Rule 6', text: 'Bring your personal belongings with you at all times. You can use the lockers outside the library.' },
+          { id: 'r7', label: 'Rule 7', text: 'Any forms of photography or videography are STRICTLY PROHIBITED in the wards. Do not remove any documents from the ward for direct photocopying.' },
+          { id: 'r8', label: 'Rule 8', text: 'Do not use the ward printer or paper for personal use.' }
+        ]
+      },
+      {
+        title: 'Escalation & Queries',
+        color: 'amber',
+        rules: [
+          { id: 'r9', label: 'Rule 9', text: 'Cascade stock availability/hospital policy queries from Doctors/Nurses to the respective ward pharmacist. You may answer simple/direct questions. Download the HCTM formulary apps. For wards with no covering pharmacist, direct Dr/nurse to DIU ext 5401, 5415.' },
+          { id: 'r10', label: 'Rule 10', text: 'Redirect/inform the ward pharmacist in charge for any counselling referred to you or patient discovered needing counselling/reinforcement.' },
+          { id: 'r11', label: 'Rule 11', text: 'Urgent medication error/issue: inform ward pharmacist in charge. If unavailable, pass message to class rep to relay to the joint WhatsApp group (Ms. Kiew Bing, class rep, Dr. Chong Wei Wen). Do NOT directly WhatsApp individual pharmacists.' }
+        ]
+      },
+      {
+        title: 'Environment',
+        color: 'slate',
+        rules: [
+          { id: 'r12', label: 'Rule 12', text: 'Please ensure all discussion, seminar, and tutorial rooms are left clean and tidy after use.' }
+        ]
+      }
+    ];
+
+    // ==================== 3. LAB DEFINITIONS (KKM CP2 Normal Ranges) ====================
+    const LAB_DEFS = [
+      { group: 'FBC', name: 'TWBC', unit: '×10⁹/L', min: 4, max: 11, ref: '4–11' },
+      { group: 'FBC', name: 'Hb', unit: 'g/100mL', min: 11.5, max: 16.5, ref: '11.5–16.5' },
+      { group: 'FBC', name: 'Platelet', unit: '×10⁹/L', min: 150, max: 400, ref: '150–400' },
+      { group: 'BUSE / Renal Profile', name: 'Urea', unit: 'mmol/L', min: 1.7, max: 8.3, ref: '1.7–8.3' },
+      { group: 'BUSE / Renal Profile', name: 'Na⁺', unit: 'mmol/L', min: 135, max: 145, ref: '135–145' },
+      { group: 'BUSE / Renal Profile', name: 'K⁺', unit: 'mmol/L', min: 3.5, max: 5.0, ref: '3.5–5.0' },
+      { group: 'BUSE / Renal Profile', name: 'Cl⁻', unit: 'mmol/L', min: 96, max: 106, ref: '96–106' },
+      { group: 'BUSE / Renal Profile', name: 'SCr', unit: 'µmol/L', min: 64, max: 122, ref: '64–122' },
+      { group: 'BUSE / Renal Profile', name: 'CrCl', unit: 'mL/min', min: 105, max: 150, ref: '105–150' },
+      { group: 'BUSE / Renal Profile', name: 'Ca²⁺', unit: 'mmol/L', min: 2.1, max: 2.6, ref: '2.1–2.6' },
+      { group: 'BUSE / Renal Profile', name: 'Mg²⁺', unit: 'mmol/L', min: 0.7, max: 1.3, ref: '0.7–1.3' },
+      { group: 'BUSE / Renal Profile', name: 'PO₄⁻', unit: 'mmol/L', min: 0.8, max: 1.45, ref: '0.8–1.45' },
+      { group: 'LFT', name: 'Albumin', unit: 'g/L', min: 35, max: 50, ref: '35–50' },
+      { group: 'LFT', name: 'Total Bilirubin', unit: 'µmol/L', min: null, max: 20, ref: '<20' },
+      { group: 'LFT', name: 'Total Protein', unit: 'g/L', min: 66, max: 87, ref: '66–87' },
+      { group: 'LFT', name: 'ALP', unit: 'U/L', min: 53, max: 141, ref: '53–141' },
+      { group: 'LFT', name: 'ALT', unit: 'U/L', min: null, max: 32, ref: '<32' },
+      { group: 'Coagulation Profile', name: 'PT', unit: 'sec', min: 10, max: 13.5, ref: '10–13.5' },
+      { group: 'Coagulation Profile', name: 'APTT', unit: 'sec', min: 26, max: 42, ref: '26–42' },
+      { group: 'Coagulation Profile', name: 'INR', unit: '', min: null, max: 1.5, ref: '<1.5' },
+      { group: 'Cardiac Enzymes (CE)', name: 'CK', unit: 'U/L', min: 24, max: 195, ref: '24–195' },
+      { group: 'Cardiac Enzymes (CE)', name: 'LDH', unit: 'U/L', min: 0, max: 248, ref: '0–248' },
+      { group: 'Cardiac Enzymes (CE)', name: 'AST', unit: 'U/L', min: null, max: 37, ref: '<37' },
+      { group: 'ABG', name: 'pH', unit: '', min: 7.35, max: 7.45, ref: '7.35–7.45' },
+      { group: 'ABG', name: 'pCO₂', unit: 'mmHg', min: 35, max: 45, ref: '35–45' },
+      { group: 'ABG', name: 'pO₂', unit: 'mmHg', min: 72, max: 100, ref: '72–100' },
+      { group: 'ABG', name: 'HCO₃⁻', unit: 'mmol/L', min: 22, max: 29, ref: '22–29' },
+      { group: 'ABG', name: 'O₂ sat', unit: '%', min: 90, max: 95, ref: '90–95' },
+      { group: 'Others', name: 'RBS', unit: 'mmol/L', min: null, max: 11, ref: '<11' }
+    ];
+
+    let labDates = ['Date 1', 'Date 2', 'Date 3'];
+    let customLabs = [];
+    let currentFloorFilter = 'All Floors';
+
+    // ==================== 4. INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('print-date').textContent = new Date().toLocaleDateString('en-MY', { dateStyle: 'medium' });
+
+      // Populate Ward Select
+      const wardSelect = document.getElementById('cp2-ward');
+      WARDS.forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w.id;
+        opt.textContent = `${w.code} — ${w.name} (${w.floor})`;
+        wardSelect.appendChild(opt);
+      });
+
+      // Setup tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Initialize dynamic sections
+      renderLabTable();
+      addIORow();
+      addCSRow();
+      addMedRow('abx');
+      addMedRow('other');
+      addPCIRow();
+
+      // Render Briefing, Ward Directory, Q&A
+      renderBriefing();
+      renderFloorFilters();
+      renderWardDirectory();
+      renderQA();
+
+      // Attach progress listeners
+      document.querySelectorAll('.cp2-track').forEach(el => {
+        el.addEventListener('input', updateProgressRing);
+      });
+
+      // Restore draft if available
+      loadDraftFromStorage();
+      updateProgressRing();
+    });
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-teal-700' : type === 'warn' ? 'bg-amber-600' : 'bg-rose-600';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3000);
+    }
+
+    function switchTab(tabId) {
+      ['cp2', 'briefing', 'wards', 'qa'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition';
+        } else {
+          btn.className = 'tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition bg-slate-800/40 text-slate-200 hover:bg-slate-800 hover:text-white';
+        }
+      });
+    }
+
+    function toggleSection(id) {
+      const body = document.getElementById(id);
+      const chev = document.getElementById(`chev-${id}`);
+      const isHidden = body.classList.toggle('hidden');
+      chev.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    // ==================== 5. WARD AUTO-LINKER & ALLERGY ====================
+    function onWardChange() {
+      const id = document.getElementById('cp2-ward').value;
+      const banner = document.getElementById('ward-context-banner');
+      if (!id) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const w = WARDS.find(x => x.id === id);
+      if (!w) return;
+
+      document.getElementById('wcb-code').textContent = w.code;
+      document.getElementById('wcb-name').textContent = w.name;
+      document.getElementById('wcb-floor').textContent = w.floor !== '—' ? w.floor : 'Floor unlisted';
+      document.getElementById('wcb-discipline').textContent = w.discipline;
+      document.getElementById('wcb-pharmacist').textContent = w.pharmacist === 'NA'
+        ? 'NA — call DIU ext 5401 / 5415 for drug queries'
+        : w.pharmacist;
+
+      const badges = document.getElementById('wcb-badges');
+      badges.innerHTML = '';
+      if (w.restricted) {
+        badges.innerHTML += `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shadow-sm">⚠ ${w.restricted}</span>`;
+      }
+      if (w.pharmacist === 'NA') {
+        badges.innerHTML += `<span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold">No Covering Pharmacist — Call DIU ext 5401 / 5415</span>`;
+      }
+      banner.classList.remove('hidden');
+      updateProgressRing();
+    }
+
+    function quickFillReviewer() {
+      const id = document.getElementById('cp2-ward').value;
+      const w = WARDS.find(x => x.id === id);
+      if (w && w.pharmacist !== 'NA') {
+        document.getElementById('cp2-sign-reviewer').value = w.pharmacist;
+        showToast(`Reviewer filled: ${w.pharmacist}`);
+      } else {
+        showToast('No covering pharmacist assigned to selected ward.', 'warn');
+      }
+    }
+
+    function updateAllergyBanner() {
+      const val = document.getElementById('cp2-allergy').value.trim();
+      const banner = document.getElementById('allergy-banner');
+      const label = document.getElementById('allergy-label');
+      const icon = document.getElementById('allergy-icon');
+      if (!val) {
+        banner.className = 'rounded-xl border-2 border-slate-200 bg-slate-50 p-3 transition-colors duration-200';
+        label.className = 'text-xs font-extrabold uppercase tracking-wider text-slate-700';
+        icon.className = 'w-5 h-5 text-slate-500';
+      } else if (val.toUpperCase() === 'NKDA' || val.toLowerCase().includes('no known')) {
+        banner.className = 'rounded-xl border-2 border-emerald-400 bg-emerald-50 p-3 transition-colors duration-200';
+        label.className = 'text-xs font-extrabold uppercase tracking-wider text-emerald-800';
+        icon.className = 'w-5 h-5 text-emerald-600';
+      } else {
+        banner.className = 'rounded-xl border-2 border-rose-500 bg-rose-100 p-3 transition-colors duration-200';
+        label.className = 'text-xs font-extrabold uppercase tracking-wider text-rose-800';
+        icon.className = 'w-5 h-5 text-rose-600';
+      }
+      updateProgressRing();
+    }
+
+    function markNKDA() {
+      document.getElementById('cp2-allergy').value = 'NKDA (No Known Drug Allergy)';
+      updateAllergyBanner();
+    }
+
+    // ==================== 6. DEMOGRAPHICS & VITALS ====================
+    function setGender(g) {
+      document.getElementById('cp2-gender').value = g;
+      document.getElementById('gender-M').className = g === 'M' ? 'flex-1 py-2 text-xs font-bold bg-teal-600 text-white transition' : 'flex-1 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+      document.getElementById('gender-F').className = g === 'F' ? 'flex-1 py-2 text-xs font-bold bg-pink-600 text-white transition' : 'flex-1 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+      const pregWrap = document.getElementById('sh-pregnant-wrap');
+      if (g === 'F') {
+        pregWrap.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        pregWrap.classList.add('opacity-40', 'pointer-events-none');
+        document.getElementById('sh-pregnant').checked = false;
+      }
+    }
+
+    function updateCalculations() {
+      // BMI
+      const h = parseFloat(document.getElementById('cp2-height').value);
+      const w = parseFloat(document.getElementById('cp2-weight').value);
+      const bmiEl = document.getElementById('cp2-bmi');
+      const badge = document.getElementById('cp2-bmi-badge');
+      if (h > 0 && w > 0) {
+        const bmi = w / ((h / 100) ** 2);
+        bmiEl.textContent = bmi.toFixed(1) + ' kg/m²';
+        badge.classList.remove('hidden');
+        if (bmi < 18.5) { badge.textContent = 'Underweight'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800'; }
+        else if (bmi < 23) { badge.textContent = 'Normal'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800'; }
+        else if (bmi < 27.5) { badge.textContent = 'Overweight'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800'; }
+        else { badge.textContent = 'Obese'; badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800'; }
+      } else {
+        bmiEl.textContent = '—';
+        badge.classList.add('hidden');
+      }
+
+      // LOS
+      const doa = document.getElementById('cp2-doa').value;
+      const losEl = document.getElementById('cp2-los');
+      if (doa) {
+        const diff = Math.floor((new Date() - new Date(doa)) / (1000 * 60 * 60 * 24));
+        losEl.textContent = diff >= 0 ? `${diff} day${diff === 1 ? '' : 's'}` : 'Future date';
+      } else {
+        losEl.textContent = '—';
+      }
+      updateProgressRing();
+    }
+
+    function checkVitals() {
+      const colorize = (id, min, max) => {
+        const el = document.getElementById(id);
+        const v = parseFloat(el.value);
+        el.classList.remove('lab-high', 'lab-low', 'lab-normal');
+        if (isNaN(v)) return;
+        if (v > max) el.classList.add('lab-high');
+        else if (min !== null && v < min) el.classList.add('lab-low');
+        else el.classList.add('lab-normal');
+      };
+      colorize('vs-pr', 60, 100);
+      colorize('vs-rr', 12, 20);
+      colorize('vs-temp', 36.5, 37.5);
+      colorize('vs-rbs', null, 11.0);
+      colorize('vs-spo2', 95, 100);
+    }
+
+    // ==================== 7. LAB MATRIX & COCKCROFT-GAULT ====================
+    function renderLabTable() {
+      const thead = document.getElementById('lab-thead');
+      const tbody = document.getElementById('lab-tbody');
+      thead.innerHTML = `<tr>
+        <th class="px-3 py-2 font-bold min-w-[140px]">Parameter</th>
+        <th class="px-2 py-2 font-semibold text-slate-500 min-w-[90px]">Ref Range</th>
+        ${labDates.map((d, i) => `<th class="px-2 py-1.5 min-w-[100px]">
+          <input type="text" value="${d}" onchange="labDates[${i}]=this.value" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-semibold" />
+        </th>`).join('')}
+      </tr>`;
+
+      const allLabs = [...LAB_DEFS, ...customLabs];
+      let html = '';
+      let lastGroup = '';
+      allLabs.forEach((lab, rIdx) => {
+        if (lab.group !== lastGroup) {
+          html += `<tr class="bg-slate-50"><td colspan="${labDates.length + 2}" class="px-3 py-1.5 font-bold text-teal-800 uppercase tracking-wider text-[10px]">${lab.group}</td></tr>`;
+          lastGroup = lab.group;
+        }
+        html += `<tr class="hover:bg-slate-50/70">
+          <td class="px-3 py-1.5 font-medium text-slate-800">${lab.name} <span class="text-slate-400 text-[10px]">${lab.unit}</span></td>
+          <td class="px-2 py-1.5 text-slate-500">${lab.ref || '—'}</td>
+          ${labDates.map((_, cIdx) => `<td class="px-2 py-1">
+            <input type="number" step="any" data-lab="${lab.name}" data-min="${lab.min ?? ''}" data-max="${lab.max ?? ''}" data-col="${cIdx}" oninput="flagLab(this)" class="lab-input w-full rounded border border-slate-300 px-2 py-1 text-xs outline-none" />
+          </td>`).join('')}
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function flagLab(input) {
+      input.classList.remove('lab-high', 'lab-low', 'lab-normal');
+      const v = parseFloat(input.value);
+      if (isNaN(v)) return;
+      const min = input.dataset.min !== '' ? parseFloat(input.dataset.min) : null;
+      const max = input.dataset.max !== '' ? parseFloat(input.dataset.max) : null;
+      if (max !== null && v > max) input.classList.add('lab-high');
+      else if (min !== null && v < min) input.classList.add('lab-low');
+      else input.classList.add('lab-normal');
+    }
+
+    function addLabDateColumn() {
+      labDates.push(`Date ${labDates.length + 1}`);
+      renderLabTable();
+    }
+
+    function addCustomLabRow() {
+      const name = prompt('Enter custom lab parameter name (e.g., HbA1c, CRP, Troponin I):');
+      if (!name) return;
+      customLabs.push({ group: 'Others', name: name.trim(), unit: '', min: null, max: null, ref: 'Custom' });
+      renderLabTable();
+    }
+
+    function calculateCockcroftGault() {
+      const age = parseFloat(document.getElementById('cp2-age').value);
+      const weight = parseFloat(document.getElementById('cp2-weight').value);
+      const gender = document.getElementById('cp2-gender').value;
+      const scrInputs = Array.from(document.querySelectorAll('input[data-lab="SCr"]'));
+      let latestSCr = NaN;
+      let latestCol = -1;
+      scrInputs.forEach((inp, idx) => {
+        if (inp.value !== '') { latestSCr = parseFloat(inp.value); latestCol = idx; }
+      });
+
+      const resEl = document.getElementById('cg-result');
+      if (isNaN(age) || isNaN(weight) || isNaN(latestSCr) || latestSCr <= 0) {
+        resEl.innerHTML = `<span class="text-rose-700">Please enter Age, Weight, and at least one SCr (µmol/L) value first.</span>`;
+        showToast('Enter Age, Weight, and SCr to calculate CrCl', 'warn');
+        return;
+      }
+      // Convert SCr from µmol/L to mg/dL (divide by 88.4)
+      const factor = gender === 'F' ? 0.85 : 1.0;
+      const crcl = ((140 - age) * weight * factor) / (72 * (latestSCr / 88.4));
+      resEl.innerHTML = `Estimated CrCl: <strong class="text-indigo-800">${crcl.toFixed(1)} mL/min</strong> (using ${gender}, ${age}y, ${weight}kg, SCr ${latestSCr} µmol/L)`;
+
+      // Populate corresponding CrCl cell
+      const crclInputs = document.querySelectorAll('input[data-lab="CrCl"]');
+      if (crclInputs[latestCol]) {
+        crclInputs[latestCol].value = crcl.toFixed(1);
+        flagLab(crclInputs[latestCol]);
+      }
+      showToast(`CrCl calculated: ${crcl.toFixed(1)} mL/min`);
+    }
+
+    // ==================== 8. I/O, C&S, MEDICATIONS, PCI ====================
+    function addIORow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-2 py-1.5"><input type="date" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="number" oninput="calcIO(this)" placeholder="mL" class="io-in w-full border border-slate-300 rounded px-2 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="number" oninput="calcIO(this)" placeholder="mL" class="io-out w-full border border-slate-300 rounded px-2 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5 font-bold io-net text-slate-700">—</td>
+        <td class="px-2 py-1.5 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button></td>
+      `;
+      document.getElementById('io-tbody').appendChild(tr);
+    }
+
+    function calcIO(el) {
+      const tr = el.closest('tr');
+      const i = parseFloat(tr.querySelector('.io-in').value) || 0;
+      const o = parseFloat(tr.querySelector('.io-out').value) || 0;
+      const net = i - o;
+      tr.querySelector('.io-net').textContent = (net > 0 ? '+' : '') + net + ' mL';
+    }
+
+    function addCSRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-2 py-1.5"><input type="date" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="date" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="text" placeholder="e.g. Blood C&S" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="text" placeholder="Organism" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="text" placeholder="S..." class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="text" placeholder="R..." class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button></td>
+      `;
+      document.getElementById('cs-tbody').appendChild(tr);
+    }
+
+    function addMedRow(type) {
+      const tbody = document.getElementById(type === 'abx' ? 'abx-tbody' : 'other-med-tbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-2 py-1.5"><input type="text" placeholder="${type === 'abx' ? 'e.g. IV Pip-Tazo 4.5g Q8H' : 'e.g. Tab Metformin 500mg BD'}" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="date" oninput="calcMedDays(this)" class="med-start border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5"><input type="date" oninput="calcMedDays(this)" class="med-stop border border-slate-300 rounded px-1.5 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5 font-bold med-days text-slate-700 text-center">—</td>
+        <td class="px-2 py-1.5"><input type="text" placeholder="Indication / reason" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" /></td>
+        <td class="px-2 py-1.5">
+          <select class="border border-slate-300 rounded px-1.5 py-1 text-xs bg-white">
+            <option value="Active">Active</option>
+            <option value="D">D - Continue on Discharge</option>
+            <option value="S">S - Stopped</option>
+            <option value="W">W - Withhold</option>
+          </select>
+        </td>
+        <td class="px-2 py-1.5 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function calcMedDays(el) {
+      const tr = el.closest('tr');
+      const s = tr.querySelector('.med-start').value;
+      const e = tr.querySelector('.med-stop').value;
+      if (s && e) {
+        const days = Math.floor((new Date(e) - new Date(s)) / (1000 * 60 * 60 * 24)) + 1;
+        tr.querySelector('.med-days').textContent = days > 0 ? `${days}d` : '—';
+      } else if (s) {
+        const days = Math.floor((new Date() - new Date(s)) / (1000 * 60 * 60 * 24)) + 1;
+        tr.querySelector('.med-days').textContent = days > 0 ? `${days}d` : '—';
+      }
+    }
+
+    function addPCIRow() {
+      const container = document.getElementById('pci-container');
+      const card = document.createElement('div');
+      card.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input type="date" class="border border-slate-300 bg-white rounded-lg px-2 py-1 text-xs" />
+            <select onchange="updatePCIOutcomeBadge(this)" class="border border-slate-300 bg-white rounded-lg px-2 py-1 text-xs font-semibold">
+              <option value="Pending">Outcome: Pending</option>
+              <option value="Accepted">Outcome: Accepted</option>
+              <option value="Resolved">Outcome: Resolved</option>
+              <option value="Rejected">Outcome: Rejected</option>
+            </select>
+            <span class="pci-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>
+          </div>
+          <button type="button" onclick="this.closest('div.rounded-xl').remove()" class="text-xs text-rose-600 font-semibold hover:underline no-print">Remove</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pharmaceutical Care Issue (PCI)</label>
+            <textarea rows="2" placeholder="Describe drug-related problem..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pharmacist's Recommendations / Plan</label>
+            <textarea rows="2" placeholder="Actionable recommendation & monitoring..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    function updatePCIOutcomeBadge(select) {
+      const badge = select.parentElement.querySelector('.pci-badge');
+      const v = select.value;
+      badge.textContent = v;
+      if (v === 'Accepted' || v === 'Resolved') badge.className = 'pci-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+      else if (v === 'Rejected') badge.className = 'pci-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+      else badge.className = 'pci-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
+    }
+
+    // ==================== 9. SAMPLE CASE, SAVE/LOAD, PRINT ====================
+    function loadSampleCase() {
+      document.getElementById('cp2-ward').value = 'M3';
+      onWardChange();
+      document.getElementById('cp2-bed').value = '6F-08';
+      document.getElementById('cp2-allergy').value = 'Penicillin — maculopapular rash (2019)';
+      updateAllergyBanner();
+      document.getElementById('cp2-name').value = 'Mr. H.K. (Mock Case)';
+      document.getElementById('cp2-mrn').value = 'HCTM-MOCK-001';
+      document.getElementById('cp2-age').value = '68';
+      setGender('M');
+      document.getElementById('cp2-race').value = 'M';
+      document.getElementById('cp2-height').value = '168';
+      document.getElementById('cp2-weight').value = '74';
+      const d = new Date(); d.setDate(d.getDate() - 3);
+      document.getElementById('cp2-doa').value = d.toISOString().split('T')[0];
+      document.getElementById('cp2-compliance').value = 'Moderate';
+      document.getElementById('cp2-cc').value = 'Fever and productive cough x 4 days with reduced urine output.';
+      document.getElementById('cp2-dx').value = 'Community-acquired pneumonia (CAP) with Acute Kidney Injury (AKI Stage 1).';
+      document.getElementById('cp2-hpi').value = 'Presented with dyspnea, chills, and mild flank discomfort. Self-medicated with ibuprofen PTA.';
+      document.getElementById('cp2-pmh').value = 'T2DM (10 yrs), Hypertension, CKD Stage 3a (baseline SCr 115 µmol/L).';
+      document.getElementById('vs-bp').value = '138/84';
+      document.getElementById('vs-pr').value = '104';
+      document.getElementById('vs-rr').value = '22';
+      document.getElementById('vs-temp').value = '38.4';
+      document.getElementById('vs-rbs').value = '12.6';
+      document.getElementById('vs-spo2').value = '93';
+      checkVitals();
+      updateCalculations();
+
+      // Populate sample labs
+      const setLab = (name, col, val) => {
+        const el = document.querySelector(`input[data-lab="${name}"][data-col="${col}"]`);
+        if (el) { el.value = val; flagLab(el); }
+      };
+      setLab('TWBC', 0, 16.4);
+      setLab('Hb', 0, 10.8);
+      setLab('Platelet', 0, 210);
+      setLab('SCr', 0, 185);
+      setLab('K⁺', 0, 5.4);
+      setLab('Urea', 0, 12.2);
+      setLab('Na⁺', 0, 136);
+      setLab('ALT', 0, 28);
+      calculateCockcroftGault();
+
+      updateProgressRing();
+      showToast('Anonymized sample case loaded & auto-flagged!');
+    }
+
+    function saveDraft(showMsg = false) {
+      const data = {
+        ward: document.getElementById('cp2-ward').value,
+        bed: document.getElementById('cp2-bed').value,
+        allergy: document.getElementById('cp2-allergy').value,
+        name: document.getElementById('cp2-name').value,
+        mrn: document.getElementById('cp2-mrn').value,
+        age: document.getElementById('cp2-age').value,
+        gender: document.getElementById('cp2-gender').value,
+        height: document.getElementById('cp2-height').value,
+        weight: document.getElementById('cp2-weight').value,
+        doa: document.getElementById('cp2-doa').value,
+        cc: document.getElementById('cp2-cc').value,
+        dx: document.getElementById('cp2-dx').value
+      };
+      localStorage.setItem('hctm_cp2_draft', JSON.stringify(data));
+      document.getElementById('draft-status').textContent = 'Draft Saved';
+      if (showMsg) showToast('CP2 draft saved to local storage!');
+    }
+
+    function loadDraftFromStorage() {
+      const raw = localStorage.getItem('hctm_cp2_draft');
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (d.ward) { document.getElementById('cp2-ward').value = d.ward; onWardChange(); }
+        if (d.bed) document.getElementById('cp2-bed').value = d.bed;
+        if (d.allergy) { document.getElementById('cp2-allergy').value = d.allergy; updateAllergyBanner(); }
+        if (d.name) document.getElementById('cp2-name').value = d.name;
+        if (d.mrn) document.getElementById('cp2-mrn').value = d.mrn;
+        if (d.age) document.getElementById('cp2-age').value = d.age;
+        if (d.gender) setGender(d.gender);
+        if (d.height) document.getElementById('cp2-height').value = d.height;
+        if (d.weight) document.getElementById('cp2-weight').value = d.weight;
+        if (d.doa) document.getElementById('cp2-doa').value = d.doa;
+        if (d.cc) document.getElementById('cp2-cc').value = d.cc;
+        if (d.dx) document.getElementById('cp2-dx').value = d.dx;
+        updateCalculations();
+      } catch (e) {}
+    }
+
+    function clearCP2Form() {
+      localStorage.removeItem('hctm_cp2_draft');
+      document.querySelectorAll('#tab-cp2 input:not([type="checkbox"]), #tab-cp2 textarea').forEach(el => {
+        if (el.id === 'cp2-hospital') return;
+        el.value = '';
+        el.classList.remove('lab-high', 'lab-low', 'lab-normal');
+      });
+      document.getElementById('cp2-ward').value = '';
+      onWardChange();
+      updateAllergyBanner();
+      updateCalculations();
+      document.getElementById('cg-result').textContent = 'Pulls Age, Weight, Gender & latest SCr automatically';
+      showToast('CP2 form cleared.');
+    }
+
+    function printCP2() {
+      switchTab('cp2');
+      setTimeout(() => window.print(), 150);
+    }
+
+    function updateProgressRing() {
+      const fields = ['cp2-ward', 'cp2-allergy', 'cp2-name', 'cp2-age', 'cp2-height', 'cp2-weight', 'cp2-doa', 'cp2-cc', 'cp2-dx'];
+      const filled = fields.filter(id => document.getElementById(id).value.trim() !== '').length;
+      const pct = Math.round((filled / fields.length) * 100);
+      document.getElementById('cp2-progress-ring').setAttribute('stroke-dasharray', `${pct}, 100`);
+      document.getElementById('cp2-progress-text').textContent = `${pct}%`;
+    }
+
+    // ==================== 10. BRIEFING CHECKLIST ====================
+    function renderBriefing() {
+      const saved = JSON.parse(localStorage.getItem('hctm_briefing_checks') || '{}');
+      const grid = document.getElementById('briefing-grid');
+      grid.innerHTML = BRIEFING_GROUPS.map(g => `
+        <div class="card-section p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-${g.color}-700 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-${g.color}-600"></span>
+            ${g.title}
+          </h3>
+          <div class="space-y-2.5">
+            ${g.rules.map(r => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" data-rule="${r.id}" ${saved[r.id] ? 'checked' : ''} onchange="saveBriefingChecks()" class="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+                <div class="text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-slate-900">${r.label}:</strong> ${r.text}
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      updateBriefingProgress();
+    }
+
+    function saveBriefingChecks() {
+      const checks = {};
+      document.querySelectorAll('input[data-rule]').forEach(cb => {
+        checks[cb.dataset.rule] = cb.checked;
+      });
+      localStorage.setItem('hctm_briefing_checks', JSON.stringify(checks));
+      updateBriefingProgress();
+    }
+
+    function updateBriefingProgress() {
+      const cbs = Array.from(document.querySelectorAll('input[data-rule]'));
+      const done = cbs.filter(c => c.checked).length;
+      const pct = cbs.length ? Math.round((done / cbs.length) * 100) : 0;
+      document.getElementById('briefing-percent').textContent = `${pct}% (${done}/${cbs.length})`;
+      document.getElementById('briefing-bar').style.width = `${pct}%`;
+      document.getElementById('briefing-mini-stat').textContent = `Briefing: ${done}/${cbs.length} done`;
+    }
+
+    // ==================== 11. WARD DIRECTORY ====================
+    function renderFloorFilters() {
+      const filters = ['All Floors', '1st floor', '2nd floor', '4th floor', '5th floor', '6th floor', '7th floor', 'Restricted / Special Access', 'No Covering Pharmacist'];
+      const el = document.getElementById('floor-filters');
+      el.innerHTML = filters.map(f => `
+        <button onclick="setFloorFilter('${f}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${currentFloorFilter === f ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+          ${f}
+        </button>
+      `).join('');
+    }
+
+    function setFloorFilter(f) {
+      currentFloorFilter = f;
+      renderFloorFilters();
+      renderWardDirectory();
+    }
+
+    function renderWardDirectory() {
+      const q = document.getElementById('ward-search').value.toLowerCase();
+      const filtered = WARDS.filter(w => {
+        const matchQ = `${w.code} ${w.name} ${w.discipline} ${w.pharmacist} ${w.floor}`.toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (currentFloorFilter === 'All Floors') return true;
+        if (currentFloorFilter === 'Restricted / Special Access') return Boolean(w.restricted);
+        if (currentFloorFilter === 'No Covering Pharmacist') return w.pharmacist === 'NA';
+        return w.floor.toLowerCase() === currentFloorFilter.toLowerCase();
+      });
+
+      const grid = document.getElementById('ward-directory-grid');
+      grid.innerHTML = filtered.map(w => `
+        <div class="card-section p-4 flex flex-col justify-between gap-3 ${w.restricted ? 'border-rose-300 bg-rose-50/30' : ''}">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">${w.code}</span>
+                <h3 class="text-sm font-bold text-slate-900 mt-1">${w.name}</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0">${w.floor}</span>
+            </div>
+            <p class="text-xs text-slate-600"><strong>Discipline:</strong> ${w.discipline}</p>
+            <p class="text-xs text-slate-700"><strong>Pharmacist:</strong> ${w.pharmacist === 'NA' ? '<span class="text-amber-700 font-semibold">NA (DIU ext 5401/5415)</span>' : `<span class="text-teal-800 font-semibold">${w.pharmacist}</span>`}</p>
+            ${w.restricted ? `<div class="rounded-lg bg-rose-100 border border-rose-300 px-2.5 py-1.5 text-[11px] font-semibold text-rose-800">⚠ ${w.restricted}</div>` : ''}
+          </div>
+          <button onclick="startCP2InWard('${w.id}')" class="w-full py-2 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">
+            Start CP2 in this Ward &rarr;
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function startCP2InWard(id) {
+      document.getElementById('cp2-ward').value = id;
+      onWardChange();
+      switchTab('cp2');
+      showToast('Ward pre-selected in CP2 Form!');
+    }
+
+    // ==================== 12. Q&A ACCORDION ====================
+    function renderQA() {
+      const qaItems = [
+        { q: '1. How can I access C-HEtS system for discharge summary?', a: 'Apply to Pusat Teknologi Maklumat (PTM) ext 5300.' },
+        { q: '2. Can I join the doctor\'s round?', a: 'Yes, you can. It is <strong>COMPULSORY</strong> to introduce yourself first to the consultant/team.' },
+        { q: '3. Can I come to clerk patient\'s case after office hours/weekends?', a: 'Yes, please wear your student ID/show approval letter.' }
+      ];
+      const container = document.getElementById('qa-accordion');
+      container.innerHTML = qaItems.map((item, i) => `
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 text-left text-sm font-semibold text-slate-800 transition">
+            <span>${item.q}</span>
+            <span class="text-teal-700 font-bold">+</span>
+          </button>
+          <div class="px-4 py-3 text-sm text-slate-700 bg-white border-t border-slate-100 ${i === 0 ? '' : 'hidden'}">
+            ${item.a}
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
